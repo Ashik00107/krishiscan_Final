@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local database (created automatically when the app runs)
+*.db
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+
+*.db
+*.sql
