@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KrishiScan - Scan Leaf</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#EEF2E6;--panel:#FBFCF7;--ink:#1F2A1C;--mute:#5E6B58;--leaf:#2E6B3A;--leaf2:#DDE9CC;--sun:#E0A526;--chili:#B53A28;--line:#CBD6BB;--onleaf:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#141A12;--panel:#1D261B;--ink:#E7EEDD;--mute:#9AA893;--leaf:#6DBB78;--leaf2:#2A3A27;--sun:#E9B94A;--chili:#E8715E;--line:#34432F;--onleaf:#10200F;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif}
+header,main{max-width:700px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:26px}h2{margin:0 0 8px;font-size:19px}
+a{color:var(--leaf)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:600;margin:8px 0 4px}
+select,input[type=file]{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.btn{font:inherit;cursor:pointer;border:1.5px solid var(--leaf);background:transparent;color:var(--leaf);border-radius:999px;padding:7px 18px}
+.solid{background:var(--leaf);color:var(--onleaf)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+img{max-width:100%;max-height:280px;border-radius:10px;margin-top:10px}
+.msg{color:var(--chili);font-weight:600;min-height:1.5em;margin:8px 0 0}
+.bar{height:10px;background:var(--leaf2);border-radius:9px;overflow:hidden}
+.bar div{height:100%;background:var(--leaf)}
+.note{color:var(--mute);font-size:14px}
+.warn{border-left:4px solid var(--sun);padding-left:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>KrishiScan</h1><a href="/" data-t="back">Back to profile</a></div>>Back to profile</a></div>
+  <button class="btn" id="lang" type="button">বাংলা</button>
+</header>
+<main>
+  <section>
+    <h2 data-t="title">Scan a leaf</h2>
+    <p class="note" data-t="demo">Demo: results are sample data, not a real diagnosis.</p>
+    <label for="crop" data-t="crop">Crop</label>
+    <select id="crop">
+      <option value="" data-t="choose">Select a crop</option>
+      <option value="rice" data-t="rice">Rice</option>
+      <option value="potato" data-t="potato">Potato</option>
+      <option value="tomato" data-t="tomato">Tomato</option>
+      <option value="jute" data-t="jute">Jute</option>
+    </select>
+    <label for="photo" data-t="photo">Leaf photo (JPEG or PNG, max 5 MB)</label>
+    <input type="file" id="photo" accept="image/jpeg,image/png">
+    <img id="preview" alt="Selected leaf" hidden>
+    <p class="msg" id="msg" role="alert"></p>
+    <div class="row"><button class="btn solid" id="go" type="button" data-t="go">Diagnose</button></div>
+  </section>
+
+  <section id="result" hidden>
+    <h2 id="name"></h2>
+    <p id="conf"></p><div class="bar"><div id="fill"></div></div>
+    <p class="warn" id="low" hidden></p>
+    <p id="advice"></p>
+    <p class="note" data-t="safety">Results are advisory. Ask an agricultural officer before using strong chemicals.</p>
+    <div class="row"><button class="btn" id="save" type="button" data-t="save">Save to history</button></div>
+  </section>
+
+  <section>
+    <h2 data-t="history">Scan history</h2>
+    <ul id="list"></ul>
+    <button class="btn" id="clear" type="button" data-t="clear">Clear history</button>
+  </section>
+</main>
+<script>
+const T={
+en:{back:"Back to profile",title:"Scan a leaf",demo:"Demo: results are sample data, not a real diagnosis.",crop:"Crop",choose:"Select a crop",rice:"Rice",potato:"Potato",tomato:"Tomato",jute:"Jute",photo:"Leaf photo (JPEG or PNG, max 5 MB)",go:"Diagnose",safety:"Results are advisory. Ask an agricultural officer before using strong chemicals.",save:"Save to history",history:"Scan history",clear:"Clear history",conf:"Confidence",low:"Low confidence. Please ask an expert. Other possibilities: ",eCrop:"Please select a crop",eImg:"Unsupported or too large image",eNo:"Please add a leaf photo",eDark:"Photo is too dark. Please take another.",eRead:"Could not read this image",saved:"Saved",empty:"No saved scans yet",eSave:"Could not save in this browser"},
+bn:{back:"প্রোফাইলে ফিরুন",title:"পাতা স্ক্যান করুন",demo:"ডেমো: ফলাফল নমুনা তথ্য, প্রকৃত রোগ নির্ণয় নয়।",crop:"ফসল",choose:"ফসল বাছাই করুন",rice:"ধান",potato:"আলু",tomato:"টমেটো",jute:"পাট",photo:"পাতার ছবি (JPEG বা PNG, সর্বোচ্চ ৫ MB)",go:"রোগ নির্ণয়",safety:"ফলাফল শুধু পরামর্শ। কড়া রাসায়নিক ব্যবহারের আগে কৃষি কর্মকর্তার সাথে কথা বলুন।",save:"ইতিহাসে রাখুন",history:"স্ক্যান ইতিহাস",clear:"ইতিহাস মুছুন",conf:"নিশ্চয়তা",low:"নিশ্চয়তা কম। বিশেষজ্ঞের পরামর্শ নিন। অন্য সম্ভাবনা: ",eCrop:"অনুগ্রহ করে ফসল বাছাই করুন",eImg:"ছবিটি সমর্থিত নয় বা অনেক বড়",eNo:"একটি পাতার ছবি দিন",eDark:"ছবিটি খুব অন্ধকার। আবার তুলুন।",eRead:"ছবিটি পড়া যায়নি",saved:"রাখা হয়েছে",empty:"কোনো স্ক্যান নেই",eSave:"এই ব্রাউজারে রাখা যায়নি"}};
+const D={
+rice:[["Rice blast","ধানের ব্লাস্ট"],["Brown spot","বাদামি দাগ"],["Bacterial leaf blight","ব্যাকটেরিয়াজনিত পাতা পোড়া"]],
+potato:[["Late blight","নাবি ধসা"],["Early blight","আগাম ধসা"],["Healthy leaf","সুস্থ পাতা"]],
+tomato:[["Early blight","আগাম ধসা"],["Leaf mould","পাতার ছাতা রোগ"],["Healthy leaf","সুস্থ পাতা"]],
+jute:[["Stem rot","কাণ্ড পচা"],["Anthracnose","অ্যানথ্রাকনোজ"],["Healthy leaf","সুস্থ পাতা"]]};
+const ADVICE={sick:["Remove badly affected leaves, avoid wetting the foliage, and show a sample to an agricultural officer.","বেশি আক্রান্ত পাতা সরান, পাতা ভেজানো এড়িয়ে চলুন এবং কৃষি কর্মকর্তাকে নমুনা দেখান।"],ok:["No treatment suggested. Keep checking the crop regularly.","কোনো চিকিৎসার পরামর্শ নেই। নিয়মিত ফসল দেখুন।"]};
+const $=id=>document.getElementById(id);
+let lang="en",file=null,tooDark=false,result=null,errKey="",history_=[];
+try{history_=JSON.parse(localStorage.getItem("ks_scans"))||[]}catch(e){}
+const i=()=>lang==="en"?0:1;
+function error(k){errKey=k;$("msg").textContent=k?T[lang][k]:""}
+function render(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[lang][e.dataset.t]);
+  $("lang").textContent=lang==="en"?"বাংলা":"English";
+  error(errKey);
+  $("result").hidden=!result;
+  if(result){
+    const list=D[result.crop],d=list[result.pick],low=result.score<60;
+    $("name").textContent=d[i()];
+    $("conf").textContent=T[lang].conf+": "+result.score+"%";
+    $("fill").style.width=result.score+"%";
+    $("low").hidden=!low;
+    $("low").textContent=T[lang].low+list.filter((x,n)=>n!==result.pick).map(x=>x[i()]).join(", ");
+    $("advice").textContent=ADVICE[d[0]==="Healthy leaf"?"ok":"sick"][i()];
+    $("save").textContent=T[lang][result.saved?"saved":"save"];
+    $("save").disabled=!!result.saved;
+  }
+  $("list").replaceChildren(...(history_.length?history_.map(h=>{
+    const li=document.createElement("li");
+    li.textContent=`${T[lang][h.crop]}: ${D[h.crop][h.pick][i()]} (${h.score}%), ${h.date}`;return li;
+  }):[Object.assign(document.createElement("li"),{textContent:T[lang].empty})]));
+}
+function store(){try{localStorage.setItem("ks_scans",JSON.stringify(history_));return true}catch(e){return false}}
+$("photo").onchange=e=>{
+  const f=e.target.files[0];file=null;result=null;$("preview").hidden=true;error("");
+  if(!f){render();return}
+  if(!["image/jpeg","image/png"].includes(f.type)||f.size>5*1024*1024){error("eImg");e.target.value="";render();return}
+  const img=$("preview");
+  img.onload=()=>{
+    const c=document.createElement("canvas");c.width=c.height=50;
+    const x=c.getContext("2d");x.drawImage(img,0,0,50,50);
+    const p=x.getImageData(0,0,50,50).data;let s=0;
+    for(let n=0;n<p.length;n+=4)s+=(p[n]+p[n+1]+p[n+2])/3;
+    tooDark=s/2500<40;file=f;img.hidden=false;if(tooDark)error("eDark");
+  };
+  img.onerror=()=>error("eRead");
+  img.src=URL.createObjectURL(f);render();
+};
+$("crop").onchange=()=>{result=null;if(errKey==="eCrop")error("");render()};
+$("go").onclick=()=>{
+  const crop=$("crop").value;
+  if(!crop)return error("eCrop");
+  if(!file)return error("eNo");
+  if(tooDark)return error("eDark");
+  error("");
+  // Sample result only. Replace this with a call to your model API later.
+  result={crop,pick:file.size%3,score:45+file.size%51};
+  render();$("result").scrollIntoView({behavior:"smooth"});
+};
+$("save").onclick=()=>{
+  history_.unshift({crop:result.crop,pick:result.pick,score:result.score,date:new Date().toLocaleDateString("en-GB")});
+  if(!store()){history_.shift();return error("eSave")}
+  result.saved=true;render();
+};
+$("clear").onclick=()=>{history_=[];store();if(result)result.saved=false;render()};
+$("lang").onclick=()=>{lang=lang==="en"?"bn":"en";render()};
+render();
+</script>
+</body>
+</html>
